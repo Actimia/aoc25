@@ -1,19 +1,50 @@
+use crate::{aoc::AdventOfCode, exts::iterator::IteratorExt};
 use std::ops::RangeInclusive;
-
-use aoc25::{
-  exts::{duration::DurationExt, iterator::IteratorExt},
-  time::{time, time_try},
-};
 
 const INPUT: &str = include_str!("data/05.txt");
 
 #[derive(Clone, Eq, PartialEq)]
-struct Inventory {
+pub struct AoC05 {
   fresh: Vec<RangeInclusive<u64>>,
   ids: Vec<u64>,
 }
 
-impl TryFrom<&str> for Inventory {
+impl AdventOfCode for AoC05 {
+  const DAY: usize = 5;
+  const TITLE: &str = "Cafeteria";
+
+  fn parse() -> anyhow::Result<Self> {
+    INPUT.try_into()
+  }
+
+  fn part_one(self) -> anyhow::Result<u64> {
+    let AoC05 { ids, fresh } = self;
+    let count = ids
+      .iter()
+      .filter(|id| fresh.iter().any(|r| r.contains(id)))
+      .count();
+    Ok(count as u64)
+  }
+
+  fn part_two(self) -> anyhow::Result<u64> {
+    // 338348170606125: too high
+    // 332998283036769
+
+    let mut ranges = self.fresh;
+    loop {
+      let (new, count) = merge_ranges(ranges);
+      ranges = new;
+      if count == 0 {
+        break;
+      }
+    }
+
+    let sum: usize = ranges.into_iter().map(|r| r.count()).sum();
+    Ok(sum as u64)
+  }
+}
+
+impl TryFrom<&str> for AoC05 {
   type Error = anyhow::Error;
 
   fn try_from(value: &str) -> Result<Self, Self::Error> {
@@ -36,21 +67,11 @@ impl TryFrom<&str> for Inventory {
       .flatten_verbose()
       .collect();
 
-    Ok(Inventory {
+    Ok(AoC05 {
       fresh: fresh_ranges,
       ids,
     })
   }
-}
-
-#[allow(unused)]
-fn part_one(inventory: Inventory) -> usize {
-  // 712
-  let Inventory { ids, fresh } = inventory;
-  ids
-    .iter()
-    .filter(|id| fresh.iter().any(|r| r.contains(id)))
-    .count()
 }
 
 fn merge_ranges(ranges: Vec<RangeInclusive<u64>>) -> (Vec<RangeInclusive<u64>>, usize) {
@@ -72,37 +93,6 @@ fn merge_ranges(ranges: Vec<RangeInclusive<u64>>) -> (Vec<RangeInclusive<u64>>, 
   (new, count)
 }
 
-#[allow(unused)]
-fn part_two(inventory: Inventory) -> usize {
-  // 338348170606125: too high
-  // 332998283036769
-
-  let mut ranges = inventory.fresh;
-  loop {
-    let (new, count) = merge_ranges(ranges);
-    ranges = new;
-    if count == 0 {
-      break;
-    }
-  }
-
-  ranges.into_iter().map(|r| r.count()).sum()
-}
-
-fn main() -> anyhow::Result<()> {
-  println!("AoC Day 05: Cafeteria");
-  let (inventory, dur) = time_try(|| INPUT.try_into())?;
-  println!("Parsed input in {}", dur.display());
-
-  let (part_one, dur) = time(|| part_one(inventory));
-  println!("Part 1: {part_one} (in {})", dur.display());
-
-  let inventory = INPUT.try_into()?;
-  let (part_two, dur) = time(|| part_two(inventory));
-  println!("Part 2: {part_two} (in {})", dur.display());
-  Ok(())
-}
-
 #[cfg(test)]
 mod tests {
   use super::*;
@@ -111,15 +101,15 @@ mod tests {
 
   #[test]
   fn test_one() {
-    let inventory = SAMPLE_INPUT.try_into().unwrap();
-    let fresh = part_one(inventory);
+    let inventory: AoC05 = SAMPLE_INPUT.try_into().unwrap();
+    let fresh = inventory.part_one().unwrap();
     assert_eq!(fresh, 3);
   }
 
   #[test]
   fn test_two() {
-    let inventory = SAMPLE_INPUT.try_into().unwrap();
-    let fresh = part_two(inventory);
+    let inventory: AoC05 = SAMPLE_INPUT.try_into().unwrap();
+    let fresh = inventory.part_two().unwrap();
     assert_eq!(fresh, 14);
   }
 }

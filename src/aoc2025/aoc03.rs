@@ -1,6 +1,6 @@
 use std::fmt::Display;
 
-use aoc25::{exts::duration::DurationExt, time::time};
+use crate::aoc::AdventOfCode;
 
 const INPUT: &str = include_str!("data/03.txt");
 
@@ -29,7 +29,7 @@ impl Bank {
   // 16951: too low
   // 17193
   #[allow(unused)]
-  fn part_one(&self) -> Option<u32> {
+  fn part_one(&self) -> Option<u64> {
     let Bank(bank) = self;
     // all except last
     let search = &bank[..(bank.len() - 1)];
@@ -42,7 +42,7 @@ impl Bank {
     let second = search2.iter().max()?;
 
     let max = (10 * first) + second;
-    Some(max)
+    Some(max as u64)
   }
 
   // 171297349921310
@@ -69,18 +69,32 @@ impl Bank {
   }
 }
 
-fn main() -> anyhow::Result<()> {
-  println!("AoC Day 03: Lobby");
-  let (banks, dur) = time(|| INPUT.lines().flat_map(Bank::try_from).collect::<Vec<_>>());
-  println!("Parsed input in {}", dur.display());
+#[derive(Clone)]
+pub struct AoC03 {
+  banks: Vec<Bank>,
+}
 
-  let banks1 = banks.clone();
-  let (part_one, dur) = time(|| banks1.iter().flat_map(|b| b.part_one()).sum::<u32>());
-  println!("Part 1: {part_one} (in {})", dur.display());
+impl AdventOfCode for AoC03 {
+  const DAY: usize = 3;
 
-  let (part_two, dur) = time(|| banks.iter().flat_map(|b| b.part_two()).sum::<u64>());
-  println!("Part 2: {part_two} (in {})", dur.display());
-  Ok(())
+  const TITLE: &str = "Lobby";
+
+  fn parse() -> anyhow::Result<Self> {
+    let bank = Self {
+      banks: INPUT.lines().flat_map(Bank::try_from).collect(),
+    };
+    Ok(bank)
+  }
+
+  fn part_one(self) -> anyhow::Result<u64> {
+    let sum = self.banks.iter().flat_map(|b| b.part_one()).sum();
+    Ok(sum)
+  }
+
+  fn part_two(self) -> anyhow::Result<u64> {
+    let sum = self.banks.iter().flat_map(|b| b.part_two()).sum();
+    Ok(sum)
+  }
 }
 
 #[cfg(test)]

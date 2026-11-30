@@ -1,6 +1,6 @@
 use std::{fmt::Display, str::FromStr};
 
-use aoc25::{
+use crate::{
   exts::duration::DurationExt,
   grid::Grid,
   time::{time, time_try},
@@ -181,7 +181,7 @@ fn part_one(presents: &Presents) -> u64 {
   works
 }
 
-fn main() -> anyhow::Result<()> {
+pub fn aoc12() -> anyhow::Result<()> {
   println!("AoC Day 12: Christmas Tree Farm");
   let (presents, dur) = time_try(|| INPUT.parse())?;
   println!("Parsed input in {}", dur.display());

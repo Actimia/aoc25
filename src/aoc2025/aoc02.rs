@@ -48,7 +48,7 @@ fn is_invalid_id2(id: &u64) -> bool {
   invalid
 }
 
-fn main() -> anyhow::Result<()> {
+pub fn aoc02() -> anyhow::Result<()> {
   let ranges = INPUT.split(',').flat_map(IdRange::try_from);
 
   let mut total = 0u64;

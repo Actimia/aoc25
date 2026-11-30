@@ -31,7 +31,7 @@ impl<T, E> Timing<T> for Result<T, E> {
   }
 }
 
-pub fn time_try<I, T>(func: fn() -> I) -> I::Out
+pub fn time_try<I, T>(func: impl FnOnce() -> I) -> I::Out
 where
   I: Timing<T>,
 {

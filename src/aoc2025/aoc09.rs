@@ -1,6 +1,6 @@
 use std::fmt::Display;
 
-use aoc25::{
+use crate::{
   exts::duration::DurationExt,
   grid::Grid,
   time::{time, time_try},
@@ -200,7 +200,7 @@ fn part_two(points: &[I64Vec2]) -> u64 {
   largest
 }
 
-fn main() -> anyhow::Result<()> {
+pub fn aoc09() -> anyhow::Result<()> {
   println!("AoC Day 09: Movie Theater");
   let (points, dur) = time_try(|| parse(INPUT))?;
   println!("Parsed input in {}", dur.display());

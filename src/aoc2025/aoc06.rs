@@ -1,5 +1,5 @@
+use crate::{exts::duration::DurationExt, time::time_try};
 use anyhow::{anyhow, bail, ensure};
-use aoc25::{exts::duration::DurationExt, time::time_try};
 
 const INPUT: &str = include_str!("data/06.txt");
 
@@ -151,7 +151,7 @@ fn part_two(problems: ProblemsTwo) -> Vec<u64> {
   problems.0.iter().map(Problem::compute).collect()
 }
 
-fn main() -> anyhow::Result<()> {
+pub fn aoc06() -> anyhow::Result<()> {
   println!("AoC Day 06: Trash Compactor");
   let (part_one, dur) = time_try(|| -> anyhow::Result<u64> {
     let problem = INPUT.try_into()?;

@@ -1,11 +1,11 @@
 use std::{mem, str::FromStr};
 
-use anyhow::bail;
-use aoc25::{
+use crate::{
   exts::duration::DurationExt,
   grid::Grid,
   time::{time, time_try},
 };
+use anyhow::bail;
 use itertools::Itertools;
 
 const INPUT: &str = include_str!("data/07.txt");
@@ -88,7 +88,7 @@ fn part_two(manifold: &Grid<TachyonManifold>) -> u64 {
   timelines.iter().sum()
 }
 
-fn main() -> anyhow::Result<()> {
+pub fn aoc07() -> anyhow::Result<()> {
   println!("AoC Day 07: Laboratories");
   let (manifold, dur) = time_try(|| Grid::from_str(INPUT))?;
   println!("Parsed input in {}", dur.display());

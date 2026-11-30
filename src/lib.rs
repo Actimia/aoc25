@@ -1,3 +1,6 @@
+pub mod aoc;
+pub mod aoc2025;
+pub mod aoc2026;
 pub mod assert;
 pub mod avg;
 pub mod bloomfilter;
@@ -18,6 +21,6 @@ pub mod seq;
 pub mod seq3;
 pub mod strings;
 pub mod time;
+pub mod truthy;
 pub mod unionfind;
 pub mod vex;
-pub mod truthy;

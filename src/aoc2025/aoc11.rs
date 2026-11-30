@@ -4,7 +4,7 @@ use std::{
   str::FromStr,
 };
 
-use aoc25::{
+use crate::{
   exts::duration::DurationExt,
   time::{time, time_try},
 };
@@ -118,7 +118,7 @@ fn part_two(net: Network) -> u64 {
   res.both
 }
 
-fn main() -> anyhow::Result<()> {
+pub fn aoc11() -> anyhow::Result<()> {
   println!("AoC Day 11: Reactor");
   let (network, dur) = time_try(|| INPUT.parse())?;
   println!("Parsed input in {}", dur.display());

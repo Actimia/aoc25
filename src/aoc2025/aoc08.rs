@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use aoc25::{
+use crate::{
   exts::duration::DurationExt,
   graph::Graph,
   graph_algo::search::SearchMode,
@@ -125,7 +125,7 @@ fn part_two(graph: &Graph<I64Vec3, u64>) -> u64 {
   unreachable!()
 }
 
-fn main() -> anyhow::Result<()> {
+pub fn aoc08() -> anyhow::Result<()> {
   println!("AoC Day 08: Playground");
   let (graph, dur) = time_try(|| parse_graph(INPUT))?;
   println!("Parsed input in {}", dur.display());

@@ -7,12 +7,9 @@ use std::{
 use anyhow::ensure;
 use itertools::Itertools;
 use num_traits::Euclid;
-
-#[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
-#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[derive(Debug, PartialEq, Eq, Clone)]
+#[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize)]
 pub struct Grid<T> {
   data: Box<[T]>,
   height: usize,
@@ -338,7 +335,6 @@ impl<T> IndexMut<(usize, usize)> for Grid<T> {
 #[cfg(test)]
 mod tests {
   use super::*;
-  use core::assert_matches;
 
   #[test]
   fn test_construction() {

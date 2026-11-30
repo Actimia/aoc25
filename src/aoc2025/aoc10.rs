@@ -1,6 +1,6 @@
 use std::{collections::VecDeque, str::FromStr};
 
-use aoc25::{
+use crate::{
   exts::duration::DurationExt,
   time::{time, time_try},
 };
@@ -270,7 +270,7 @@ fn part_two(machines: &Vec<Machine>) -> u64 {
   total
 }
 
-fn main() -> anyhow::Result<()> {
+pub fn aoc10() -> anyhow::Result<()> {
   println!("AoC Day 10: Factory");
   let (machines, dur) = time_try(|| parse(INPUT))?;
   println!("Parsed input in {}", dur.display());
