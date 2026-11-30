@@ -10,3 +10,16 @@ pub mod aoc09;
 pub mod aoc10;
 pub mod aoc11;
 pub mod aoc12;
+
+pub use aoc01::aoc01;
+pub use aoc02::aoc02;
+pub use aoc03::AoC03;
+pub use aoc04::AoC04;
+pub use aoc05::AoC05;
+pub use aoc06::aoc06;
+pub use aoc07::aoc07;
+pub use aoc08::aoc08;
+pub use aoc09::aoc09;
+pub use aoc10::aoc10;
+pub use aoc11::aoc11;
+pub use aoc12::aoc12;

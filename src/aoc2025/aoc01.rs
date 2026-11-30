@@ -25,7 +25,7 @@ fn multiples_of_100_between(a: i64, b: i64) -> u64 {
   (high - low + adj) as u64
 }
 
-pub fn aoc01() {
+pub fn aoc01() -> anyhow::Result<()> {
   let turns = INPUT.lines().flat_map(Turn::try_from);
 
   let mut zeroes: u64 = 0;
@@ -38,6 +38,7 @@ pub fn aoc01() {
     zeroes += new_zeroes;
   }
   println!("{zeroes}");
+  Ok(())
 }
 
 #[cfg(test)]
