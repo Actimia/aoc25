@@ -106,28 +106,28 @@ mod tests {
 
   #[test]
   fn miller_rabin() {
-    assert_eq!(is_probably_prime(23, 5), true);
-    assert_eq!(is_probably_prime(599, 5), true);
-    assert_eq!(is_probably_prime(53270489, 5), true);
-    assert_eq!(is_probably_prime(4294967291, 10), true); // 2^32 - 5
-    assert_eq!(is_probably_prime(18446744073709551557, 25), true); // 2^64 - 59
+    assert!(is_probably_prime(23, 5));
+    assert!(is_probably_prime(599, 5));
+    assert!(is_probably_prime(53270489, 5));
+    assert!(is_probably_prime(4294967291, 10)); // 2^32 - 5
+    assert!(is_probably_prime(18446744073709551557, 25)); // 2^64 - 59
 
-    assert_eq!(is_probably_prime(15, 5), false);
-    assert_eq!(is_probably_prime(4711, 5), false);
-    assert_eq!(is_probably_prime(47114711, 5), false);
+    assert!(!is_probably_prime(15, 5));
+    assert!(!is_probably_prime(4711, 5));
+    assert!(!is_probably_prime(47114711, 5));
   }
 
   #[test]
   fn miller_rabin2() {
-    assert_eq!(is_prime(23), true);
-    assert_eq!(is_prime(599), true);
-    assert_eq!(is_prime(53270489), true);
-    assert_eq!(is_prime(4294967291), true); // 2^32 - 5
-    assert_eq!(is_prime(18446744073709551557), true); // 2^64 - 59
+    assert!(is_prime(23));
+    assert!(is_prime(599));
+    assert!(is_prime(53270489));
+    assert!(is_prime(4294967291)); // 2^32 - 5
+    assert!(is_prime(18446744073709551557)); // 2^64 - 59
 
-    assert_eq!(is_prime(15), false);
-    assert_eq!(is_prime(4711), false);
-    assert_eq!(is_prime(47114711), false);
+    assert!(!is_prime(15));
+    assert!(!is_prime(4711));
+    assert!(!is_prime(47114711));
   }
 
   #[test]

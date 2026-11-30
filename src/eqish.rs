@@ -121,10 +121,11 @@ mod tests {
   use super::*;
 
   #[test]
+  #[expect(clippy::approx_constant)]
   fn test_nums() {
     assert_eqish!(740u32, 741);
     assert_eqish!(32u8, 33, 0.1);
-    assert_eqish!(3.141592, 3.14);
+    assert_eqish!(std::f64::consts::PI, 3.14);
   }
 
   #[test]
