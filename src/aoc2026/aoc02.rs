@@ -13,7 +13,7 @@ impl AoC02 {
 }
 
 impl AdventOfCode for AoC02 {
-  const DAY: usize = 1;
+  const DAY: usize = 2;
   const TITLE: &str = "";
 
   fn parse() -> Result<Self> {
