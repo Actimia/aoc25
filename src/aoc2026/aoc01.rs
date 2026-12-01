@@ -1,18 +1,20 @@
 use crate::aoc::AdventOfCode;
 use anyhow::Result;
 use itertools::Itertools;
+use std::collections::HashMap;
 
 const INPUT: &str = include_str!("./data/01.txt");
 
 #[derive(Debug, Clone)]
 pub struct AoC01 {
-  ids: Vec<u64>,
+  /// ID -> occurrences
+  counts: HashMap<u64, usize>,
 }
 
 impl AoC01 {
   fn new(input: &str) -> Result<Self> {
-    let ids = input.lines().flat_map(|l| l.parse()).collect();
-    Ok(Self { ids })
+    let counts = input.lines().flat_map(|l| l.parse()).counts();
+    Ok(Self { counts })
   }
 }
 
@@ -25,15 +27,13 @@ impl AdventOfCode for AoC01 {
   }
 
   fn part_one(self) -> Result<u64> {
-    let counts = self.ids.into_iter().counts();
-    let counts = counts.into_iter().sorted_by_key(|&(_, c)| c);
-    Ok(counts.rev().take(3).map(|(v, _)| v).product())
+    let most_common_ids = self.counts.into_iter().k_largest_by_key(3, |&(_, c)| c);
+    Ok(most_common_ids.map(|(id, _)| id).product())
   }
 
   fn part_two(self) -> Result<u64> {
-    let counts = self.ids.into_iter().counts();
-    let counts = counts.into_iter().sorted_by_key(|&(_, c)| c);
-    Ok(counts.take(3).map(|(v, _)| v).product())
+    let rarest_ids = self.counts.into_iter().k_smallest_by_key(3, |&(_, c)| c);
+    Ok(rarest_ids.map(|(id, _)| id).product())
   }
 }
 
