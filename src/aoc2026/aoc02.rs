@@ -3,7 +3,41 @@ use std::cmp::Reverse;
 use crate::aoc::AdventOfCode;
 use anyhow::Result;
 
-const INPUT: &str = include_str!("./data/02.txt");
+#[derive(Debug, Clone)]
+pub struct AoC02 {
+  program: Vec<Waypoint>,
+}
+
+impl AoC02 {
+  fn new(input: &str) -> Result<Self> {
+    let program = input.chars().flat_map(Waypoint::new).collect();
+    Ok(Self { program })
+  }
+}
+
+impl AdventOfCode for AoC02 {
+  const DAY: usize = 2;
+  const TITLE: &str = "Fulminating Farmland";
+
+  fn parse() -> Result<Self> {
+    Self::new(include_str!("./data/02.txt"))
+  }
+
+  fn part_one(self) -> Result<u64> {
+    let (_, distance) = self
+      .program
+      .iter()
+      .fold((Waypoint::R, 0), |(at, dist), &next| {
+        (next, dist + at.distance_between(next))
+      });
+    Ok(distance as u64)
+  }
+
+  fn part_two(mut self) -> Result<u64> {
+    self.program.sort_by_key(|&w| Reverse(w));
+    self.part_one()
+  }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 #[repr(u32)]
@@ -35,48 +69,6 @@ impl Waypoint {
     }
     let dist = (next as i32) - (self as i32);
     ((dist + 6) % 6) as u32
-  }
-}
-
-#[derive(Debug, Clone)]
-pub struct AoC02 {
-  program: Vec<Waypoint>,
-}
-
-impl AoC02 {
-  fn total_distance(&self) -> u64 {
-    let (_, distance) = self
-      .program
-      .iter()
-      .fold((Waypoint::R, 0), |(at, dist), &next| {
-        (next, dist + at.distance_between(next))
-      });
-    distance as u64
-  }
-}
-
-impl AoC02 {
-  fn new(input: &str) -> Result<Self> {
-    let program = input.chars().flat_map(Waypoint::new).collect();
-    Ok(Self { program })
-  }
-}
-
-impl AdventOfCode for AoC02 {
-  const DAY: usize = 2;
-  const TITLE: &str = "Fulminating Farmland";
-
-  fn parse() -> Result<Self> {
-    Self::new(INPUT)
-  }
-
-  fn part_one(self) -> Result<u64> {
-    Ok(self.total_distance())
-  }
-
-  fn part_two(mut self) -> Result<u64> {
-    self.program.sort_by_key(|&w| Reverse(w));
-    Ok(self.total_distance())
   }
 }
 
