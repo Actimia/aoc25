@@ -53,14 +53,12 @@ impl AdventOfCode for AoC03 {
   }
 
   fn part_two(self) -> Result<u64> {
-    let sort_key = |p: &IVec2| (p.x, p.y);
-
     let tree_indices: Vec<IVec2> = self
       .map
       .cells()
       .filter(|(_, _, c)| matches!(c, Tile::Tree))
       .map(|(x, y, _)| IVec2::new(x as i32, y as i32))
-      .sorted_by_key(sort_key) // any stable order is fine
+      .sorted_by_key(|p| (p.x, p.y)) // any stable order is fine
       .collect();
     let is_tree = |p: &IVec2| matches!(self.map.get(p.x as usize, p.y as usize), Some(Tile::Tree));
 
