@@ -135,6 +135,14 @@ impl<T> Grid<T> {
     self.data[start..end].iter()
   }
 
+  pub fn rows(&self) -> impl DoubleEndedIterator<Item = impl DoubleEndedIterator<Item = &T>> {
+    (0..self.height()).map(|r| self.row(r))
+  }
+
+  pub fn cols(&self) -> impl DoubleEndedIterator<Item = impl DoubleEndedIterator<Item = &T>> {
+    (0..self.width()).map(|c| self.col(c))
+  }
+
   pub fn row_mut(&mut self, y: usize) -> impl DoubleEndedIterator<Item = &mut T> {
     let start = y * self.width();
     let end = start + self.width();
