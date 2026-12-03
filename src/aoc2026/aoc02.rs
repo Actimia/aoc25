@@ -1,7 +1,7 @@
-use std::cmp::Reverse;
-
 use crate::aoc::AdventOfCode;
 use anyhow::Result;
+use itertools::Itertools;
+use std::{cmp::Reverse, iter::once};
 
 #[derive(Debug, Clone)]
 pub struct AoC02 {
@@ -24,13 +24,12 @@ impl AdventOfCode for AoC02 {
   }
 
   fn part_one(self) -> Result<u64> {
-    let (_, distance) = self
-      .program
-      .iter()
-      .fold((Waypoint::R, 0), |(at, dist), &next| {
-        (next, dist + at.distance_between(next))
-      });
-    Ok(distance as u64)
+    let waypoints = once(Waypoint::R).chain(self.program.into_iter());
+    let distance = waypoints
+      .tuple_windows()
+      .map(|(a, b)| a.distance_between(b) as u64)
+      .sum();
+    Ok(distance)
   }
 
   fn part_two(mut self) -> Result<u64> {
