@@ -55,8 +55,6 @@ impl AdventOfCode for AoC03 {
   fn part_two(self) -> Result<u64> {
     let sort_key = |p: &IVec2| (p.x, p.y);
 
-    let bounding_box = self.map.bounding_box();
-
     let tree_indices: Vec<IVec2> = self
       .map
       .cells()
@@ -64,12 +62,7 @@ impl AdventOfCode for AoC03 {
       .map(|(x, y, _)| IVec2::new(x as i32, y as i32))
       .sorted_by_key(sort_key) // any stable order is fine
       .collect();
-    let is_tree = |p: &IVec2| {
-      bounding_box.contains(p)
-        && tree_indices
-          .binary_search_by_key(&sort_key(p), sort_key)
-          .is_ok()
-    };
+    let is_tree = |p: &IVec2| matches!(self.map.get(p.x as usize, p.y as usize), Some(Tile::Tree));
 
     // for each potential edge `(a,b)`, create the other corners `(c,d)` and check if they are both trees
     let squares = tree_indices
