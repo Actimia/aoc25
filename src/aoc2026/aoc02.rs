@@ -24,7 +24,7 @@ impl AdventOfCode for AoC02 {
   }
 
   fn part_one(self) -> Result<u64> {
-    let waypoints = once(Waypoint::R).chain(self.program.into_iter());
+    let waypoints = once(Waypoint::R).chain(self.program);
     let distance = waypoints
       .tuple_windows()
       .map(|(a, b)| a.distance_between(b) as u64)
