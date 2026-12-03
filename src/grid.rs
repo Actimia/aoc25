@@ -5,9 +5,12 @@ use std::{
 };
 
 use anyhow::ensure;
+use glam::IVec2;
 use itertools::Itertools;
 use num_traits::Euclid;
 use serde::{Deserialize, Serialize};
+
+use crate::rect::Rectangle;
 
 #[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize)]
 pub struct Grid<T> {
@@ -211,6 +214,12 @@ impl<T> Grid<T> {
 
   pub fn dimensions(&self) -> (usize, usize) {
     (self.height, self.width)
+  }
+
+  /// Returns the bounding box of this grid as a `Rectangle`
+  pub fn bounding_box(&self) -> Rectangle {
+    let dims = IVec2::new(self.width() as i32, self.height() as i32);
+    Rectangle::new(IVec2::ZERO, dims)
   }
 
   pub fn iter(&self) -> impl Iterator<Item = &T> {

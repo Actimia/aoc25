@@ -55,10 +55,8 @@ impl AdventOfCode for AoC03 {
   fn part_two(self) -> Result<u64> {
     let sort_key = |p: &IVec2| (p.x, p.y);
 
-    let size = IVec2::new(self.map.width() as i32, self.map.height() as i32);
-    let in_grid = |p: &IVec2| (0..size.x).contains(&p.x) && (0..size.y).contains(&p.y);
+    let bounding_box = self.map.bounding_box();
 
-    let mut squares = 0;
     let tree_indices: Vec<IVec2> = self
       .map
       .cells()
@@ -67,28 +65,28 @@ impl AdventOfCode for AoC03 {
       .sorted_by_key(sort_key) // any stable order is fine
       .collect();
     let is_tree = |p: &IVec2| {
-      in_grid(p)
+      bounding_box.contains(p)
         && tree_indices
           .binary_search_by_key(&sort_key(p), sort_key)
           .is_ok()
     };
 
-    tree_indices
+    // for each potential edge `(a,b)`, create the other corners `(c,d)` and check if they are both trees
+    let squares = tree_indices
       .iter()
       .tuple_combinations()
-      .for_each(|(&a, &b)| {
+      .filter(|&(&a, &b)| {
         let dir = (b - a).perp();
         if dir.x < 0 {
           // not entirely sure why this works while `dir.y < 0` double counts
-          // probably some geometry around `perp`
-          return;
+          // probably some geometry with `perp`
+          return false;
         }
         let (c, d) = (a + dir, b + dir);
-        if is_tree(&c) && is_tree(&d) {
-          squares += 1;
-        }
-      });
-    Ok(squares)
+        is_tree(&c) && is_tree(&d)
+      })
+      .count();
+    Ok(squares as u64)
   }
 }
 

@@ -17,6 +17,7 @@ pub mod kmeans;
 pub mod lcs;
 pub mod prime;
 pub mod priority;
+pub mod rect;
 pub mod seq;
 pub mod seq3;
 pub mod strings;
