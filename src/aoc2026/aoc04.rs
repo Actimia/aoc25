@@ -24,8 +24,7 @@ impl AdventOfCode for AoC04 {
   }
 
   fn part_one(self) -> Result<u64> {
-    let min = self.problems.iter().map(Problem::solve).sum();
-    Ok(min)
+    Ok(self.problems.iter().map(Problem::solve).sum())
   }
 
   fn part_two(self) -> Result<u64> {
