@@ -67,7 +67,7 @@ impl Problem {
         return len as u64;
       }
     }
-    // we do not check the "full" pattern, which always passes
+    // the "full" pattern always matches
     self.barcode.len() as u64
   }
 }
