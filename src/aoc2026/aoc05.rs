@@ -20,7 +20,6 @@ impl AoC05 {
       .split(' ')
       .map(|s| Button::from_str(s).unwrap())
       .collect();
-    print_buttons("buttons: ", &buttons);
     Ok(Self { buttons })
   }
 }
@@ -58,7 +57,7 @@ impl AdventOfCode for AoC05 {
     }
 
     while let Some((btn, state)) = queue.pop_front() {
-      if let Some(new_state) = btn.execute(state) {
+      if let Some(new_state) = btn.next(state) {
         if seen.contains(&new_state) {
           // has already been visited
           continue;
@@ -75,6 +74,12 @@ impl AdventOfCode for AoC05 {
   }
 }
 
+fn execute(buttons: &[Button]) -> u32 {
+  buttons
+    .into_iter()
+    .fold(0, |state, btn| btn.next(state).unwrap_or(state))
+}
+
 #[derive(Clone, Copy, Debug)]
 enum Button {
   Null,
@@ -87,7 +92,7 @@ enum Button {
 }
 
 impl Button {
-  fn execute(self, state: u32) -> Option<u32> {
+  fn next(self, state: u32) -> Option<u32> {
     match self {
       Self::Null => Some(state),
       Self::PushDigit(n) => Some(state * 10 + n),
@@ -117,14 +122,6 @@ impl Display for Button {
       Button::Backspace => write!(f, "[bksp]"),
     }
   }
-}
-
-fn print_buttons(prefix: &str, buttons: &[Button]) {
-  eprint!("{prefix}");
-  for button in buttons {
-    eprint! {"{button}"};
-  }
-  eprintln!()
 }
 
 impl FromStr for Button {
@@ -157,15 +154,6 @@ impl FromStr for Button {
   }
 }
 
-fn execute(buttons: &[Button]) -> u32 {
-  let mut state = 0;
-
-  for b in buttons {
-    state = b.execute(state).unwrap(); // this is fine for part one
-  }
-
-  state
-}
 #[cfg(test)]
 mod test {
   use super::Button as B;
@@ -196,9 +184,9 @@ mod test {
 
   #[test]
   fn test_overflow() {
-    std::assert_matches!(B::Multiply(4).execute(2499), Some(9996));
-    std::assert_matches!(B::Multiply(4).execute(2500), None);
-    std::assert_matches!(B::PushDigit(4).execute(2500), None);
+    std::assert_matches!(B::Multiply(4).next(2499), Some(9996));
+    std::assert_matches!(B::Multiply(4).next(2500), None);
+    std::assert_matches!(B::PushDigit(4).next(2500), None);
   }
 
   #[test]
