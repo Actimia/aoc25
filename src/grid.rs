@@ -517,4 +517,18 @@ mod tests {
     rotated2.rotate_cols(-1);
     assert_eq!(rotated1, rotated2);
   }
+
+  #[test]
+  fn test_rotate() {
+    let init = Grid::from_data(vec![1, 2, 3, 4, 5, 6], 3).unwrap();
+    let grid = init.clone();
+    let grid2 = Grid::from_data(vec![3, 6, 2, 5, 1, 4], 2).unwrap();
+    let grid = grid.rotate();
+    assert_eq!(grid, grid2);
+
+    let grid = grid.rotate();
+    let grid = grid.rotate();
+    let grid = grid.rotate();
+    assert_eq!(grid, init);
+  }
 }
