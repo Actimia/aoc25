@@ -81,15 +81,6 @@ fn rotations<T: Clone>(grid: Grid<T>) -> Vec<Grid<T>> {
   res.push(fr2);
   res.push(fr3);
 
-  let t = grid.transpose();
-  let tr1 = t.rotate();
-  let tr2 = tr1.rotate();
-  let tr3 = tr2.rotate();
-  res.push(t);
-  res.push(tr1);
-  res.push(tr2);
-  res.push(tr3);
-
   res
 }
 
@@ -169,38 +160,27 @@ impl Lights {
     grid.set(1, 0, Some(left));
     placed.insert(left);
 
-    // TODO: resolve just the edges
-    // walk grid in diagonal bands
-    for band in 2..side_length {
-      for x in 0..=band {
-        let y = band - x;
+    // resolve just the edges
+    for s in 2..side_length {
+      // find along upper edge (y = 0)
+      let left = grid.get(s - 1, 0).and_then(Option::as_ref).copied();
+      let top_edge = self
+        .find(None, left, &placed)
+        .context("could not resolve top")?;
+      grid.set(s, 0, Some(top_edge));
+      placed.insert(top_edge);
 
-        let above = if y == 0 {
-          None
-        } else {
-          grid.get(x, y - 1).and_then(Option::as_ref).copied()
-        };
-        let left = if x == 0 {
-          None
-        } else {
-          grid.get(x - 1, y).and_then(Option::as_ref).copied()
-        };
-
-        let here = self
-          .find(above, left, &placed)
-          .context("could not resolve")?;
-
-        grid.set(x, y, Some(here));
-        placed.insert(here);
-      }
+      // find along left edge
+      let above = grid.get(0, s - 1).and_then(Option::as_ref).copied();
+      let left_edge = self
+        .find(above, None, &placed)
+        .context("could not resolve left")?;
+      grid.set(0, s, Some(left_edge));
+      placed.insert(left_edge);
     }
 
-    for x in 0..side_length {
-      for y in 0..side_length {
-        if grid.get(x, y).expect("in bounds").is_some() {
-          continue;
-        }
-
+    for x in 1..side_length {
+      for y in 1..side_length {
         let above = if y == 0 {
           None
         } else {
