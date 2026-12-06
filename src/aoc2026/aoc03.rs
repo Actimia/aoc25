@@ -60,7 +60,7 @@ impl AdventOfCode for AoC03 {
       .map(|(x, y, _)| IVec2::new(x as i32, y as i32))
       .sorted_by_key(|p| (p.x, p.y)) // any stable order is fine
       .collect();
-    let is_tree = |p: &IVec2| matches!(self.map.get(p.x as usize, p.y as usize), Some(Tile::Tree));
+    let is_tree = |p: IVec2| matches!(self.map.get(p.x as usize, p.y as usize), Some(Tile::Tree));
 
     // for each potential edge `(a,b)`, create the other corners `(c,d)` and check if they are both trees
     let squares = tree_indices
@@ -73,8 +73,7 @@ impl AdventOfCode for AoC03 {
           // probably some geometry with `perp`
           return false;
         }
-        let (c, d) = (a + dir, b + dir);
-        is_tree(&c) && is_tree(&d)
+        is_tree(a + dir) && is_tree(b + dir)
       })
       .count();
     Ok(squares as u64)
