@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use crate::aoc::AdventOfCode;
 use anyhow::{Result, bail};
 use glam::IVec2;
-use z3::{Solver, ast::Int};
+use z3::{Solver, ast::Real};
 
 const INPUT: &str = include_str!("./data/07.txt");
 
@@ -36,65 +36,91 @@ impl AdventOfCode for AoC07 {
   }
 
   fn part_two(self) -> Result<u64> {
-    let solver = Solver::new();
+    let x = z3_solve(&self.instructions, |v| v.x);
+    // let y = z3_solve(&self.instructions, |v| v.y);
 
-    let mut consts: HashMap<_, _> = self
-      .instructions
-      .0
-      .iter()
-      .map(|(id, _)| {
-        let x = Int::new_const(format!("{id}_x"));
-        let y = Int::new_const(format!("{id}_y"));
-        (id.clone(), (x, y))
-      })
-      .collect();
+    let y = Some(0.0);
+    eprintln!("X: {x:?},{y:?}");
+    Ok(0)
+  }
+}
 
-    let mut get_consts = |id: &str| -> (Int, Int) {
-      consts
-        .entry(id.into())
-        .or_insert_with(|| {
-          let x = Int::new_const(format!("{id}_x"));
-          let y = Int::new_const(format!("{id}_y"));
-          (x, y)
-        })
-        .clone()
+fn z3_solve(instructions: &Instructions, dimension: fn(IVec2) -> i32) -> Option<f64> {
+  let solver = Solver::new();
+
+  let vars = Vars::build(&instructions);
+  let integer = |x: i32| Real::from_rational(x as i64, 1);
+
+  for (id, inst) in &instructions.0 {
+    let id = vars.get(&id);
+
+    match inst {
+      Location::Exact(at) => {
+        solver.assert((*id).eq(integer(dimension(*at))));
+      }
+      Location::Relative(offset, from) => {
+        let from = vars.get(&from);
+        solver.assert((*id).eq(from + integer(dimension(*offset))));
+      }
+      Location::Between(a, b) => {
+        let a = vars.get(&a);
+        let b = vars.get(&b);
+
+        solver.assert((id * integer(2)).eq(a + b));
+      }
+    }
+  }
+
+  let needle = vars.get("SHOVEL");
+
+  solver.check();
+  let solution = solver.get_model();
+  eprintln!("{solution:?}");
+
+  // eprintln!("{solver}");
+  solver
+    .check_and_get_model(needle, true)
+    .map(|sol| sol.approx_f64())
+}
+
+#[derive(Default)]
+struct Vars {
+  indices: HashMap<String, usize>,
+  vars: Vec<Real>,
+}
+
+impl Vars {
+  fn build(instructions: &Instructions) -> Self {
+    let mut indices = HashMap::default();
+    let mut vars = vec![];
+
+    let mut add = |key: &str| {
+      indices.entry(key.into()).or_insert_with(|| {
+        let index = vars.len();
+        vars.push(Real::new_const(format!("{key}")));
+        index
+      });
     };
 
-    for (id, inst) in self.instructions.0 {
-      let (x, y) = get_consts(&id);
+    for (key, inst) in &instructions.0 {
+      add(&key);
 
       match inst {
-        Location::Exact(at) => {
-          solver.assert(x.eq(at.x));
-          solver.assert(y.eq(at.y));
-        }
-        Location::Relative(offset, from) => {
-          let (from_x, from_y) = get_consts(&from);
-          solver.assert((from_x + offset.x).eq(x));
-          solver.assert((from_y + offset.y).eq(y));
-        }
+        Location::Exact(_) => {}
+        Location::Relative(_, rel) => add(&rel),
         Location::Between(a, b) => {
-          let (a_x, a_y) = get_consts(&a);
-          let (b_x, b_y) = get_consts(&b);
-
-          solver.assert((y * 2).eq(a_x + b_x));
-          solver.assert((x * 2).eq(a_y + b_y));
+          add(&a);
+          add(&b);
         }
       }
     }
 
-    let (xx, xy) = get_consts("SHOVEL");
-    for solution in solver.solutions([xx, xy], false).take(15) {
-      let mut sol = solution.iter().map(|x| x.as_i64().unwrap());
-      let x_x = sol.next().unwrap();
-      let x_y = sol.next().unwrap();
+    Self { indices, vars }
+  }
 
-      eprintln!("X is at: {},{}", x_x, x_y);
-    }
-
-    // let x = self.instructions.resolve("X")?;
-    // eprintln!("Shovel is at: {},{}", x.x, x.y);
-    Ok(0)
+  fn get(&self, id: &str) -> &Real {
+    let index = self.indices.get(id).unwrap();
+    self.vars.get(*index).unwrap()
   }
 }
 
