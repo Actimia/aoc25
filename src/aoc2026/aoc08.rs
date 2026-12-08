@@ -40,22 +40,13 @@ impl AoC08 {
 
   fn compute(&mut self, mut offset: usize, triangle_numbers: &[usize]) -> u8 {
     while offset >= self.seed.len() {
-      // eprintln!("searching for: {offset}");
-      let step = match triangle_numbers.binary_search(&(offset)) {
-        Ok(idx) | Err(idx) => idx,
+      let step = match triangle_numbers.binary_search(&offset) {
+        Ok(idx) | Err(idx) => idx.saturating_sub(1),
       };
-
-      let prev_tri = triangle_numbers
-        .get(step.saturating_sub(1))
-        .copied()
-        .unwrap_or(0);
-      let offset_in_step = offset - prev_tri;
+      let prev_tri = triangle_numbers[step];
+      let offset_in_step = (offset - prev_tri) - 1;
       let offset_in_prev_step = step - offset_in_step; // reverse
-
-      // eprintln!("step: {step}, prev_tri: {prev_tri}, offset_in_step = {offset_in_step}, offset_in_prev_step = {offset_in_prev_step}");
-
-      offset = (step + offset_in_prev_step) - 1;
-      // eprintln!("new offset: {offset}")
+      offset = step + offset_in_prev_step;
     }
 
     self.seed[offset]

@@ -77,7 +77,7 @@ impl AdventOfCode for AoC05 {
 
 fn execute(buttons: &[Button]) -> u32 {
   buttons
-    .into_iter()
+    .iter()
     .fold(0, |state, btn| btn.next(state).unwrap_or(state))
 }
 

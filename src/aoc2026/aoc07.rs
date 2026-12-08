@@ -37,9 +37,8 @@ impl AdventOfCode for AoC07 {
 
   fn part_two(self) -> Result<String> {
     let x = z3_solve(&self.instructions, |v| v.x);
-    // let y = z3_solve(&self.instructions, |v| v.y);
+    let y = z3_solve(&self.instructions, |v| v.y);
 
-    let y = Some(0.0);
     Ok(format!("{},{}", x.unwrap(), y.unwrap()))
   }
 }
@@ -47,23 +46,23 @@ impl AdventOfCode for AoC07 {
 fn z3_solve(instructions: &Instructions, dimension: fn(IVec2) -> i32) -> Option<f64> {
   let solver = Solver::new();
 
-  let vars = Vars::build(&instructions);
+  let vars = Vars::build(instructions);
   let integer = |x: i32| Real::from_rational(x as i64, 1);
 
   for (id, inst) in &instructions.0 {
-    let id = vars.get(&id);
+    let id = vars.get(id);
 
     match inst {
       Location::Exact(at) => {
         solver.assert((*id).eq(integer(dimension(*at))));
       }
       Location::Relative(offset, from) => {
-        let from = vars.get(&from);
+        let from = vars.get(from);
         solver.assert((*id).eq(from + integer(dimension(*offset))));
       }
       Location::Between(a, b) => {
-        let a = vars.get(&a);
-        let b = vars.get(&b);
+        let a = vars.get(a);
+        let b = vars.get(b);
 
         solver.assert((id * integer(2)).eq(a + b));
       }
@@ -96,20 +95,20 @@ impl Vars {
     let mut add = |key: &str| {
       indices.entry(key.into()).or_insert_with(|| {
         let index = vars.len();
-        vars.push(Real::new_const(format!("{key}")));
+        vars.push(Real::new_const(key.to_string()));
         index
       });
     };
 
     for (key, inst) in &instructions.0 {
-      add(&key);
+      add(key);
 
       match inst {
         Location::Exact(_) => {}
-        Location::Relative(_, rel) => add(&rel),
+        Location::Relative(_, rel) => add(rel),
         Location::Between(a, b) => {
-          add(&a);
-          add(&b);
+          add(a);
+          add(b);
         }
       }
     }
@@ -130,8 +129,8 @@ impl Instructions {
   fn resolve(&self, id: &str) -> Result<IVec2> {
     match self.0.get(id) {
       Some(Location::Exact(l)) => Ok(*l),
-      Some(Location::Relative(offset, from)) => Ok(offset + self.resolve(&from)?),
-      Some(Location::Between(a, b)) => Ok((self.resolve(&a)? + self.resolve(&b)?) / 2),
+      Some(Location::Relative(offset, from)) => Ok(offset + self.resolve(from)?),
+      Some(Location::Between(a, b)) => Ok((self.resolve(a)? + self.resolve(b)?) / 2),
       None => bail!("Missing id: {id}"),
     }
   }
