@@ -3,11 +3,14 @@ use anyhow::Result;
 
 const INPUT: &str = include_str!("./data/08.txt");
 
+const PART_TWO_OFFSET: usize = 100000000000000;
+
 #[derive(Debug, Clone)]
 pub struct AoC08 {
   seed: Vec<u8>,
   start: usize,
   length: usize,
+  triangle_nums: Vec<usize>,
 }
 
 impl AoC08 {
@@ -18,10 +21,13 @@ impl AoC08 {
     let start = lines.next().expect("no start").parse()?;
     let length = lines.next().expect("no length").parse()?;
 
+    let triangle_nums = triangle_numbers_up_to(length + start + PART_TWO_OFFSET, seed.len() - 1);
+
     Ok(Self {
       seed,
       start,
       length,
+      triangle_nums,
     })
   }
 
@@ -38,12 +44,12 @@ impl AoC08 {
     password
   }
 
-  fn compute(&mut self, mut offset: usize, triangle_numbers: &[usize]) -> u8 {
+  fn compute(&mut self, mut offset: usize) -> u8 {
     while offset >= self.seed.len() {
-      let step = match triangle_numbers.binary_search(&offset) {
+      let step = match self.triangle_nums.binary_search(&offset) {
         Ok(idx) | Err(idx) => idx.saturating_sub(1),
       };
-      let prev_tri = triangle_numbers[step];
+      let prev_tri = self.triangle_nums[step];
       let offset_in_step = (offset - prev_tri) - 1;
       let offset_in_prev_step = step - offset_in_step; // reverse
       offset = step + offset_in_prev_step;
@@ -69,13 +75,10 @@ impl AdventOfCode for AoC08 {
   }
 
   fn part_two(mut self) -> Result<String> {
-    self.start += 100000000000000;
-
-    let triangle_numbers =
-      triangle_numbers_up_to(self.length + self.start + 100, self.seed.len() - 1);
+    self.start += PART_TWO_OFFSET;
 
     let password: Vec<_> = (self.start..self.start + self.length)
-      .map(|offset| self.compute(offset - 1, &triangle_numbers))
+      .map(|offset| self.compute(offset - 1))
       .collect();
 
     let password = String::from_utf8_lossy(&password);
@@ -112,11 +115,10 @@ mod test {
   #[test]
   fn test_compute() {
     let mut problem = AoC08::new(SAMPLE_INPUT).unwrap();
-    let tris = triangle_numbers_up_to(400, problem.seed.len());
-    assert_eq!(problem.compute(22, &tris), b'e');
-    assert_eq!(problem.compute(23, &tris), b'b');
-    assert_eq!(problem.compute(24, &tris), b'c');
-    assert_eq!(problem.compute(25, &tris), b'a');
+    assert_eq!(problem.compute(22), b'e');
+    assert_eq!(problem.compute(23), b'b');
+    assert_eq!(problem.compute(24), b'c');
+    assert_eq!(problem.compute(25), b'a');
   }
 
   #[test]
