@@ -18,6 +18,7 @@ impl AoC02 {
 impl AdventOfCode for AoC02 {
   const DAY: usize = 2;
   const TITLE: &str = "Fulminating Farmland";
+  type OUTPUT = u64;
 
   fn parse() -> Result<Self> {
     Self::new(include_str!("./data/02.txt"))

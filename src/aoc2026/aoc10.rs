@@ -15,6 +15,7 @@ impl AoC10 {
 impl AdventOfCode for AoC10 {
   const DAY: usize = 10;
   const TITLE: &str = "";
+  type OUTPUT = u64;
 
   fn parse() -> Result<Self> {
     Self::new(INPUT)

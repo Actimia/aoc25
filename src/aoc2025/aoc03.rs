@@ -76,8 +76,8 @@ pub struct AoC03 {
 
 impl AdventOfCode for AoC03 {
   const DAY: usize = 3;
-
   const TITLE: &str = "Lobby";
+  type OUTPUT = u64;
 
   fn parse() -> anyhow::Result<Self> {
     let bank = Self {

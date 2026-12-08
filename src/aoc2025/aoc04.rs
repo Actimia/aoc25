@@ -45,6 +45,7 @@ pub struct AoC04 {
 impl AdventOfCode for AoC04 {
   const DAY: usize = 4;
   const TITLE: &str = "Printing Department";
+  type OUTPUT = u64;
 
   fn parse() -> anyhow::Result<Self> {
     Ok(Self {

@@ -20,6 +20,7 @@ impl AoC03 {
 impl AdventOfCode for AoC03 {
   const DAY: usize = 3;
   const TITLE: &str = "Foggy Forest";
+  type OUTPUT = u64;
 
   fn parse() -> Result<Self> {
     Self::new(INPUT)

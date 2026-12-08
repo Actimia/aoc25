@@ -12,6 +12,7 @@ pub struct AoC05 {
 impl AdventOfCode for AoC05 {
   const DAY: usize = 5;
   const TITLE: &str = "Cafeteria";
+  type OUTPUT = u64;
 
   fn parse() -> anyhow::Result<Self> {
     INPUT.try_into()

@@ -18,6 +18,7 @@ impl AoC04 {
 impl AdventOfCode for AoC04 {
   const DAY: usize = 4;
   const TITLE: &str = "Perilous Pier";
+  type OUTPUT = u64;
 
   fn parse() -> Result<Self> {
     Self::new(INPUT)

@@ -27,6 +27,7 @@ impl AoC05 {
 impl AdventOfCode for AoC05 {
   const DAY: usize = 5;
   const TITLE: &str = "Rhythmic Factory";
+  type OUTPUT = u64;
 
   fn parse() -> Result<Self> {
     Self::new(INPUT)

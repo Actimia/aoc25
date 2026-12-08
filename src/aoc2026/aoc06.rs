@@ -33,6 +33,7 @@ impl AoC06 {
 impl AdventOfCode for AoC06 {
   const DAY: usize = 6;
   const TITLE: &str = "Obscured Airfield";
+  type OUTPUT = u64;
 
   fn parse() -> Result<Self> {
     Self::new(INPUT)

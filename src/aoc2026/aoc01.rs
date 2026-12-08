@@ -21,6 +21,7 @@ impl AoC01 {
 impl AdventOfCode for AoC01 {
   const DAY: usize = 1;
   const TITLE: &str = "Dusty Shed";
+  type OUTPUT = u64;
 
   fn parse() -> Result<Self> {
     Self::new(INPUT)
