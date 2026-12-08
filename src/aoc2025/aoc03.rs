@@ -2,8 +2,6 @@ use std::fmt::Display;
 
 use crate::aoc::AdventOfCode;
 
-const INPUT: &str = include_str!("data/03.txt");
-
 #[derive(Clone, Debug)]
 struct Bank(Vec<u32>);
 
@@ -77,11 +75,12 @@ pub struct AoC03 {
 impl AdventOfCode for AoC03 {
   const DAY: usize = 3;
   const TITLE: &str = "Lobby";
+  const INPUT: &str = include_str!("data/03.txt");
   type OUTPUT = u64;
 
-  fn parse() -> anyhow::Result<Self> {
+  fn new(input: &str) -> anyhow::Result<Self> {
     let bank = Self {
-      banks: INPUT.lines().flat_map(Bank::try_from).collect(),
+      banks: input.lines().flat_map(Bank::try_from).collect(),
     };
     Ok(bank)
   }

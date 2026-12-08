@@ -3,27 +3,20 @@ use anyhow::Result;
 use glam::IVec2;
 use itertools::Itertools;
 
-const INPUT: &str = include_str!("./data/03.txt");
-
 #[derive(Debug, Clone)]
 pub struct AoC03 {
   map: Grid<Tile>,
 }
 
-impl AoC03 {
-  fn new(input: &str) -> Result<Self> {
-    let map = input.parse()?;
-    Ok(Self { map })
-  }
-}
-
 impl AdventOfCode for AoC03 {
   const DAY: usize = 3;
   const TITLE: &str = "Foggy Forest";
+  const INPUT: &str = include_str!("./data/03.txt");
   type OUTPUT = u64;
 
-  fn parse() -> Result<Self> {
-    Self::new(INPUT)
+  fn new(input: &str) -> Result<Self> {
+    let map = input.parse()?;
+    Ok(Self { map })
   }
 
   fn part_one(self) -> Result<u64> {

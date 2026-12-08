@@ -1,24 +1,19 @@
 use crate::aoc::AdventOfCode;
 use anyhow::Result;
 
-const INPUT: &str = include_str!("./data/10.txt");
-
 #[derive(Debug, Clone)]
 pub struct AoC10 {}
 
-impl AoC10 {
-  fn new(_input: &str) -> Result<Self> {
-    Ok(Self {})
-  }
-}
+impl AoC10 {}
 
 impl AdventOfCode for AoC10 {
   const DAY: usize = 10;
   const TITLE: &str = "";
+  const INPUT: &str = include_str!("./data/10.txt");
   type OUTPUT = u64;
 
-  fn parse() -> Result<Self> {
-    Self::new(INPUT)
+  fn new(_input: &str) -> Result<Self> {
+    Ok(Self {})
   }
 
   fn part_one(self) -> Result<u64> {

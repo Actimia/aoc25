@@ -5,29 +5,62 @@ use anyhow::{Result, bail};
 use glam::IVec2;
 use z3::{Solver, ast::Real};
 
-const INPUT: &str = include_str!("./data/07.txt");
-
 #[derive(Debug, Clone)]
 pub struct AoC07 {
   instructions: Instructions,
 }
 
 impl AoC07 {
-  fn new(input: &str) -> Result<Self> {
-    let instructions = input.lines().flat_map(Location::parse).collect();
-    Ok(Self {
-      instructions: Instructions(instructions),
-    })
+  fn z3_solve(&self, dimension: fn(IVec2) -> i32) -> Option<f64> {
+    let solver = Solver::new();
+
+    let vars = Vars::build(&self.instructions);
+    let integer = |x: i32| Real::from_rational(x as i64, 1);
+
+    for (id, inst) in &self.instructions.0 {
+      let id = vars.get(id);
+
+      match inst {
+        Location::Exact(at) => {
+          solver.assert((*id).eq(integer(dimension(*at))));
+        }
+        Location::Relative(offset, from) => {
+          let from = vars.get(from);
+          solver.assert((*id).eq(from + integer(dimension(*offset))));
+        }
+        Location::Between(a, b) => {
+          let a = vars.get(a);
+          let b = vars.get(b);
+
+          solver.assert((id * integer(2)).eq(a + b));
+        }
+      }
+    }
+
+    let needle = vars.get("SHOVEL");
+
+    solver.check();
+    // let solution = solver.get_model();
+    // eprintln!("{solution:?}");
+
+    // eprintln!("{solver}");
+    solver
+      .check_and_get_model(needle, true)
+      .map(|sol| sol.approx_f64())
   }
 }
 
 impl AdventOfCode for AoC07 {
   const DAY: usize = 7;
   const TITLE: &str = "Lava Flows";
+  const INPUT: &str = include_str!("./data/07.txt");
   type OUTPUT = String;
 
-  fn parse() -> Result<Self> {
-    Self::new(INPUT)
+  fn new(input: &str) -> Result<Self> {
+    let instructions = input.lines().flat_map(Location::parse).collect();
+    Ok(Self {
+      instructions: Instructions(instructions),
+    })
   }
 
   fn part_one(self) -> Result<String> {
@@ -36,49 +69,11 @@ impl AdventOfCode for AoC07 {
   }
 
   fn part_two(self) -> Result<String> {
-    let x = z3_solve(&self.instructions, |v| v.x);
-    let y = z3_solve(&self.instructions, |v| v.y);
+    let x = self.z3_solve(|v| v.x);
+    let y = self.z3_solve(|v| v.y);
 
     Ok(format!("{},{}", x.unwrap(), y.unwrap()))
   }
-}
-
-fn z3_solve(instructions: &Instructions, dimension: fn(IVec2) -> i32) -> Option<f64> {
-  let solver = Solver::new();
-
-  let vars = Vars::build(instructions);
-  let integer = |x: i32| Real::from_rational(x as i64, 1);
-
-  for (id, inst) in &instructions.0 {
-    let id = vars.get(id);
-
-    match inst {
-      Location::Exact(at) => {
-        solver.assert((*id).eq(integer(dimension(*at))));
-      }
-      Location::Relative(offset, from) => {
-        let from = vars.get(from);
-        solver.assert((*id).eq(from + integer(dimension(*offset))));
-      }
-      Location::Between(a, b) => {
-        let a = vars.get(a);
-        let b = vars.get(b);
-
-        solver.assert((id * integer(2)).eq(a + b));
-      }
-    }
-  }
-
-  let needle = vars.get("SHOVEL");
-
-  solver.check();
-  let solution = solver.get_model();
-  eprintln!("{solution:?}");
-
-  // eprintln!("{solver}");
-  solver
-    .check_and_get_model(needle, true)
-    .map(|sol| sol.approx_f64())
 }
 
 #[derive(Default)]

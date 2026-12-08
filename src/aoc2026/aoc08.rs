@@ -1,8 +1,6 @@
 use crate::aoc::AdventOfCode;
 use anyhow::Result;
 
-const INPUT: &str = include_str!("./data/08.txt");
-
 const PART_TWO_OFFSET: usize = 100000000000000;
 
 #[derive(Debug, Clone)]
@@ -14,36 +12,6 @@ pub struct AoC08 {
 }
 
 impl AoC08 {
-  fn new(input: &str) -> Result<Self> {
-    let mut lines = input.lines().flat_map(|l| Some(l.split_once(": ")?.1));
-
-    let seed = lines.next().expect("no seed").as_bytes().to_vec();
-    let start = lines.next().expect("no start").parse()?;
-    let length = lines.next().expect("no length").parse()?;
-
-    let triangle_nums = triangle_numbers_up_to(length + start + PART_TWO_OFFSET, seed.len() - 1);
-
-    Ok(Self {
-      seed,
-      start,
-      length,
-      triangle_nums,
-    })
-  }
-
-  fn compute_lazy(&self, length: usize) -> Vec<u8> {
-    let mut password = self.seed.clone();
-    let mut step = 1;
-
-    while password.len() < length {
-      // -1 due to 1-indexing
-      let next = password[step - 1..step + step - 1].to_vec();
-      password.extend(next.iter().rev());
-      step += 1;
-    }
-    password
-  }
-
   fn compute(&mut self, mut offset: usize) -> u8 {
     while offset >= self.seed.len() {
       let step = match self.triangle_nums.binary_search(&offset) {
@@ -62,14 +30,38 @@ impl AoC08 {
 impl AdventOfCode for AoC08 {
   const DAY: usize = 8;
   const TITLE: &str = "Word Pass";
+  const INPUT: &str = include_str!("./data/08.txt");
   type OUTPUT = String;
 
-  fn parse() -> Result<Self> {
-    Self::new(INPUT)
+  fn new(input: &str) -> Result<Self> {
+    let mut lines = input
+      .lines()
+      .flat_map(|l| l.split_once(": ").map(|(_, c)| c));
+
+    let seed = lines.next().expect("no seed").as_bytes().to_vec();
+    let start = lines.next().expect("no start").parse()?;
+    let length = lines.next().expect("no length").parse()?;
+
+    let triangle_nums = triangle_numbers_up_to(length + start + PART_TWO_OFFSET, seed.len() - 1);
+
+    Ok(Self {
+      seed,
+      start,
+      length,
+      triangle_nums,
+    })
   }
 
   fn part_one(self) -> Result<String> {
-    let password = self.compute_lazy(self.start + self.length);
+    let mut password = self.seed.clone();
+    let mut step = 1;
+
+    while password.len() < self.start + self.length {
+      // -1 due to 1-indexing
+      let next = password[step - 1..step + step - 1].to_vec();
+      password.extend(next.iter().rev());
+      step += 1;
+    }
     let password = String::from_utf8_lossy(&password[self.start - 1..self.start + self.length - 1]);
     Ok(password.into())
   }

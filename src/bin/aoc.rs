@@ -60,9 +60,14 @@ fn main() -> anyhow::Result<()> {
 }
 
 pub fn run_aoc<AoC: AdventOfCode>() -> anyhow::Result<()> {
-  let (p1, _) = time_try(AoC::parse)?;
+  let (p1, dur) = time_try(|| AoC::new(AoC::INPUT))?;
   let p2 = p1.clone();
-  println!("AoC Day {:02}: {}", AoC::DAY, AoC::TITLE);
+  println!(
+    "AoC Day {:02}: {} (parsed in {})",
+    AoC::DAY,
+    AoC::TITLE,
+    dur.display()
+  );
 
   let (part_one, dur) = time_try(|| p1.part_one())?;
   println!("Part 1: {part_one} ({})", dur.display());

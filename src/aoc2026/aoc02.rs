@@ -8,20 +8,15 @@ pub struct AoC02 {
   program: Vec<Waypoint>,
 }
 
-impl AoC02 {
-  fn new(input: &str) -> Result<Self> {
-    let program = input.chars().flat_map(Waypoint::new).collect();
-    Ok(Self { program })
-  }
-}
-
 impl AdventOfCode for AoC02 {
   const DAY: usize = 2;
   const TITLE: &str = "Fulminating Farmland";
+  const INPUT: &str = include_str!("./data/02.txt");
   type OUTPUT = u64;
 
-  fn parse() -> Result<Self> {
-    Self::new(include_str!("./data/02.txt"))
+  fn new(input: &str) -> Result<Self> {
+    let program = input.chars().flat_map(Waypoint::new).collect();
+    Ok(Self { program })
   }
 
   fn part_one(self) -> Result<u64> {

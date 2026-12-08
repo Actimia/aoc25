@@ -1,9 +1,10 @@
 pub trait AdventOfCode: Clone {
   const DAY: usize;
   const TITLE: &str;
+  const INPUT: &str;
   type OUTPUT: std::fmt::Display;
 
-  fn parse() -> anyhow::Result<Self>;
+  fn new(input: &str) -> anyhow::Result<Self>;
 
   fn part_one(self) -> anyhow::Result<Self::OUTPUT>;
 

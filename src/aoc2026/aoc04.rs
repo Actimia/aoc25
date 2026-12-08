@@ -1,27 +1,20 @@
 use crate::aoc::AdventOfCode;
 use anyhow::Result;
 
-const INPUT: &str = include_str!("./data/04.txt");
-
 #[derive(Debug, Clone)]
 pub struct AoC04 {
   problems: Vec<Problem>,
 }
 
-impl AoC04 {
-  fn new(input: &str) -> Result<Self> {
-    let problems = input.lines().map(Problem::new).collect();
-    Ok(Self { problems })
-  }
-}
-
 impl AdventOfCode for AoC04 {
   const DAY: usize = 4;
   const TITLE: &str = "Perilous Pier";
+  const INPUT: &str = include_str!("./data/04.txt");
   type OUTPUT = u64;
 
-  fn parse() -> Result<Self> {
-    Self::new(INPUT)
+  fn new(input: &str) -> Result<Self> {
+    let problems = input.lines().map(Problem::new).collect();
+    Ok(Self { problems })
   }
 
   fn part_one(self) -> Result<u64> {

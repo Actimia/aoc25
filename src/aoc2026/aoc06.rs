@@ -1,17 +1,20 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::{aoc::AdventOfCode, grid::Grid};
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use glam::IVec2;
-
-const INPUT: &str = include_str!("./data/06.txt");
 
 #[derive(Debug, Clone)]
 pub struct AoC06 {
   lights: Lights,
 }
 
-impl AoC06 {
+impl AdventOfCode for AoC06 {
+  const DAY: usize = 6;
+  const TITLE: &str = "Obscured Airfield";
+  const INPUT: &str = include_str!("./data/06.txt");
+  type OUTPUT = String;
+
   fn new(input: &str) -> Result<Self> {
     let mut lights = Lights::new();
 
@@ -28,36 +31,25 @@ impl AoC06 {
 
     Ok(Self { lights })
   }
-}
 
-impl AdventOfCode for AoC06 {
-  const DAY: usize = 6;
-  const TITLE: &str = "Obscured Airfield";
-  type OUTPUT = u64;
-
-  fn parse() -> Result<Self> {
-    Self::new(INPUT)
-  }
-
-  fn part_one(self) -> Result<u64> {
+  fn part_one(self) -> Result<String> {
     let grid = self.lights.resolve_positions()?;
     let side_length = grid.height();
     let result = grid.get(side_length / 2, side_length / 2).unwrap().unwrap();
-    Ok(result as u64)
+    Ok(result.to_string())
   }
 
-  fn part_two(self) -> Result<u64> {
+  fn part_two(self) -> Result<String> {
     let grid = self.lights.resolve_positions()?;
 
     for grid in rotations(grid) {
       let ps = find_special(&grid)?;
       if let Some(p2026) = check_special(ps) {
-        eprintln!("Solution: {},{}", p2026.x, p2026.y);
-        return Ok(0);
+        return Ok(format!("{},{}", p2026.x, p2026.y));
       }
     }
 
-    Ok(0)
+    bail!("No solution found")
   }
 }
 
@@ -246,17 +238,11 @@ impl Lights {
 mod test {
   use super::*;
 
-  const SAMPLE_INPUT: &str = "";
+  const SAMPLE_INPUT: &str = "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3";
 
   #[test]
   fn test_part_one() {
     let problem = AoC06::new(SAMPLE_INPUT).unwrap();
-    std::assert_matches!(problem.part_one(), Ok(0));
-  }
-
-  #[test]
-  fn test_part_two() {
-    let problem = AoC06::new(SAMPLE_INPUT).unwrap();
-    std::assert_matches!(problem.part_two(), Ok(0));
+    assert_eq!(problem.part_one().unwrap(), "6");
   }
 }

@@ -3,28 +3,21 @@ use anyhow::Result;
 use itertools::Itertools;
 use std::collections::HashMap;
 
-const INPUT: &str = include_str!("./data/01.txt");
-
 #[derive(Debug, Clone)]
 pub struct AoC01 {
   /// ID -> occurrences
   counts: HashMap<u64, usize>,
 }
 
-impl AoC01 {
-  fn new(input: &str) -> Result<Self> {
-    let counts = input.lines().flat_map(|l| l.parse()).counts();
-    Ok(Self { counts })
-  }
-}
-
 impl AdventOfCode for AoC01 {
   const DAY: usize = 1;
   const TITLE: &str = "Dusty Shed";
+  const INPUT: &str = include_str!("./data/01.txt");
   type OUTPUT = u64;
 
-  fn parse() -> Result<Self> {
-    Self::new(INPUT)
+  fn new(input: &str) -> Result<Self> {
+    let counts = input.lines().flat_map(|l| l.parse()).counts();
+    Ok(Self { counts })
   }
 
   fn part_one(self) -> Result<u64> {

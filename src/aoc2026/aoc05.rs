@@ -7,30 +7,23 @@ use std::{
 use crate::aoc::AdventOfCode;
 use anyhow::Result;
 
-const INPUT: &str = include_str!("./data/05.txt");
-
 #[derive(Debug, Clone)]
 pub struct AoC05 {
   buttons: Vec<Button>,
 }
 
-impl AoC05 {
+impl AdventOfCode for AoC05 {
+  const DAY: usize = 5;
+  const TITLE: &str = "Rhythmic Factory";
+  const INPUT: &str = include_str!("./data/05.txt");
+  type OUTPUT = u64;
+
   fn new(input: &str) -> Result<Self> {
     let buttons: Vec<Button> = input
       .split(' ')
       .map(|s| Button::from_str(s).unwrap())
       .collect();
     Ok(Self { buttons })
-  }
-}
-
-impl AdventOfCode for AoC05 {
-  const DAY: usize = 5;
-  const TITLE: &str = "Rhythmic Factory";
-  type OUTPUT = u64;
-
-  fn parse() -> Result<Self> {
-    Self::new(INPUT)
   }
 
   fn part_one(mut self) -> Result<u64> {
