@@ -20,6 +20,7 @@ fn run(year: u32, problem: u32) -> anyhow::Result<()> {
     (y, 0) => {
       for p in 1..=12 {
         run(y, p)?;
+        eprintln!();
       }
     }
 

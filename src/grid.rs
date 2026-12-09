@@ -197,6 +197,15 @@ impl<T> Grid<T> {
     neighbors.into_iter().flatten()
   }
 
+  pub fn adjacent(&self, x: usize, y: usize) -> Adjacent<'_, T> {
+    Adjacent {
+      up: self.get(x, y.wrapping_sub(1)),
+      left: self.get(x.wrapping_sub(1), y),
+      right: self.get(x + 1, y),
+      down: self.get(x, y + 1),
+    }
+  }
+
   pub fn orthogonal(&self, x: usize, y: usize) -> impl Iterator<Item = &T> {
     let neighbors = [
       self.get(x, y - 1),
@@ -347,6 +356,14 @@ impl<T> IndexMut<(usize, usize)> for Grid<T> {
     let idx = self.get_index(row, col).unwrap();
     &mut self.data[idx]
   }
+}
+
+#[derive(Debug)]
+pub struct Adjacent<'a, T> {
+  pub up: Option<&'a T>,
+  pub left: Option<&'a T>,
+  pub right: Option<&'a T>,
+  pub down: Option<&'a T>,
 }
 
 #[cfg(test)]

@@ -1,6 +1,6 @@
 use std::{cell::Cell, collections::HashMap, ops::Index};
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Entry<T> {
   item: T,
   parent: Cell<Option<usize>>,
@@ -23,7 +23,7 @@ impl<T> Entry<T> {
   }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct UnionFind<T> {
   entries: Vec<Entry<T>>,
   sets: usize,
