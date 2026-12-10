@@ -40,28 +40,24 @@ impl Problem {
   }
 
   fn solve(&self) -> u64 {
-    for len in 1..self.barcode.len() {
-      let mut chunks = self.barcode.chunks(len);
-      let mut pattern = chunks.next().unwrap().to_vec();
+    (1..(self.barcode.len() - 1))
+      .find(|&len| {
+        let mut chunks = self.barcode.chunks(len);
+        let mut pattern = chunks.next().unwrap().to_vec();
 
-      let matches = chunks.all(|chunk| {
-        pattern.iter_mut().zip(chunk).all(|(a, &b)| {
-          match (*a, b) {
-            (_, '?') => {}
-            ('?', b) => *a = b,
-            (a, b) if a != b => return false,
-            _ => {}
-          };
-          true
+        chunks.all(|chunk| {
+          pattern.iter_mut().zip(chunk).all(|(a, &b)| match (*a, b) {
+            (_, '?') => true,
+            ('?', b) => {
+              *a = b;
+              true
+            }
+            (a, b) => a == b,
+          })
         })
-      });
-
-      if matches {
-        return len as u64;
-      }
-    }
-    // the "full" pattern always matches
-    self.barcode.len() as u64
+      })
+      // the "full" pattern always matches
+      .unwrap_or(self.barcode.len()) as u64
   }
 }
 

@@ -37,13 +37,7 @@ impl AoC07 {
       }
     }
 
-    let needle = vars.get("SHOVEL");
-
-    solver.check();
-    // let solution = solver.get_model();
-    // eprintln!("{solution:?}");
-
-    // eprintln!("{solver}");
+    let needle = vars.get("X");
     solver
       .check_and_get_model(needle, true)
       .map(|sol| sol.approx_f64())
@@ -57,7 +51,7 @@ impl AdventOfCode for AoC07 {
   type OUTPUT = String;
 
   fn new(input: &str) -> Result<Self> {
-    let instructions = input.lines().flat_map(Location::parse).collect();
+    let instructions: Vec<(String, Location)> = input.lines().flat_map(Location::parse).collect();
     Ok(Self {
       instructions: Instructions(instructions),
     })
@@ -118,15 +112,15 @@ impl Vars {
 }
 
 #[derive(Debug, Clone)]
-struct Instructions(HashMap<String, Location>);
+struct Instructions(Vec<(String, Location)>);
 
 impl Instructions {
-  fn resolve(&self, id: &str) -> Result<IVec2> {
-    match self.0.get(id) {
-      Some(Location::Exact(l)) => Ok(*l),
-      Some(Location::Relative(offset, from)) => Ok(offset + self.resolve(from)?),
-      Some(Location::Between(a, b)) => Ok((self.resolve(a)? + self.resolve(b)?) / 2),
-      None => bail!("Missing id: {id}"),
+  fn resolve(&self, key: &str) -> Result<IVec2> {
+    match self.0.iter().find(|(id, _)| id == key) {
+      Some((_, Location::Exact(l))) => Ok(*l),
+      Some((_, Location::Relative(offset, from))) => Ok(offset + self.resolve(from)?),
+      Some((_, Location::Between(a, b))) => Ok((self.resolve(a)? + self.resolve(b)?) / 2),
+      None => bail!("Missing id: {key}"),
     }
   }
 }
